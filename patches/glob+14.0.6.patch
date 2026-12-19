@@ -1,0 +1,50 @@
+diff --git a/node_modules/glob/dist/commonjs/legacy.cjs b/node_modules/glob/dist/commonjs/legacy.cjs
+new file mode 100644
+index 0000000..c0f68c3
+--- /dev/null
++++ b/node_modules/glob/dist/commonjs/legacy.cjs
+@@ -0,0 +1,31 @@
++const { callbackify } = require('node:util');
++const modern = require('./index.min.js');
++
++function legacyOptions(options) {
++    return { windowsPathsNoEscape: process.platform === 'win32', ...options };
++}
++
++function sortMatches(matches, options) {
++    return options?.nosort ? matches : matches.sort((a, b) => a.localeCompare(b, 'en'));
++}
++
++const globWithCallback = callbackify(async (pattern, options) =>
++    sortMatches(await modern.glob(pattern, legacyOptions(options)), options),
++);
++
++function glob(pattern, options, callback) {
++    if (typeof options === 'function') {
++        return globWithCallback(pattern, undefined, options);
++    }
++    return globWithCallback(pattern, options, callback);
++}
++
++function sync(pattern, options) {
++    return sortMatches(modern.globSync(pattern, legacyOptions(options)), options);
++}
++
++function hasMagic(pattern, options) {
++    return modern.hasMagic(pattern, { magicalBraces: true, ...legacyOptions(options) });
++}
++
++module.exports = Object.assign(glob, modern, { sync, hasMagic });
+diff --git a/node_modules/glob/package.json b/node_modules/glob/package.json
+index 1e5ab2f..7d01860 100644
+--- a/node_modules/glob/package.json
++++ b/node_modules/glob/package.json
+@@ -43,7 +43,7 @@
+       },
+       "require": {
+         "types": "./dist/commonjs/index.d.ts",
+-        "default": "./dist/commonjs/index.min.js"
++        "default": "./dist/commonjs/legacy.cjs"
+       }
+     }
+   },
