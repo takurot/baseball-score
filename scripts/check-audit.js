@@ -6,6 +6,16 @@ const path = require('path');
 // 上流でパッチがリリースされ、依存解決でき次第このリストから削除すること。
 const ALLOWED_ADVISORIES = new Set([
   'GHSA-vfj7-8cjw-p6xm', // braces: stack-exhaustion DoS (no upstream patch available as of 2026-10)
+  // html-minifier-terser: 2026-12 時点で修正版なし。本番ビルドで public/index.html を圧縮するときだけ使い、
+  // 利用者の入力は渡らない。外部由来の HTML を圧縮する用途が増えた場合は、この許可を見直すこと。
+  'GHSA-rhj3-8v7v-9x9v', // noscript/noframes/noembed の内容による XSS
+  'GHSA-8hjf-fpv2-qp3w', // 二次時間の DoS
+  'GHSA-64vc-xmc6-68xc', // minifyURLs の XSS / 別オリジン化
+  'GHSA-w94h-pxwq-2r67', // processScripts テンプレートによる XSS
+  'GHSA-8qm5-hj8f-2jcg', // 不正なマークアップの解釈差による XSS
+  'GHSA-fqqw-8w82-9whr', // テンプレート区切り文字のデコード
+  'GHSA-xj2w-hgmw-33h3', // 属性値内の CSS/JS エスケープによる XSS
+  'GHSA-xwg2-h89f-j6f4', // ignoreCustomFragments の既定値による XSS
 ]);
 
 function parseArgs(args = process.argv.slice(2)) {

@@ -72,6 +72,10 @@ describe('dependency overrides policy', () => {
     ['node_modules/colord', '2.10.0'],
     ['node_modules/postcss-selector-parser', '7.1.8'],
     ['node_modules/domutils', '4.1.0'],
+    ['node_modules/js-yaml', '4.3.3'],
+    ['node_modules/glob', '15.0.14'],
+    ['node_modules/minimatch', '11.0.25'],
+    ['node_modules/@isaacs/nonrecursive-glob-match', '1.1.11'],
     ['node_modules/qs', '6.16.1'],
     ['node_modules/follow-redirects', '1.16.2'],
     ['node_modules/sucrase', '3.35.1'],
@@ -134,4 +138,25 @@ test('CommonJS build tools work with the overridden domutils and css-select', ()
   expect(error).toContain('boom');
   expect(svg).toContain('style="fill:red"');
   expect(svg).not.toContain('<style>');
+});
+
+// patches/glob+*.patch restores the v7 API that Jest, Workbox and rimraf still require().
+test('require("glob") keeps the callable v7 API', () => {
+  const script = `
+    const { promisify } = require('util');
+    const glob = require('glob');
+    promisify(glob)('package*.json').then((found) =>
+      console.log(JSON.stringify({ found, sync: glob.sync('package*.json') }))
+    );
+  `;
+  const result = spawnSync(process.execPath, ['-e', script], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  expect(result.stderr).toBe('');
+  const expected = ['package-lock.json', 'package.json'];
+  expect(JSON.parse(result.stdout)).toEqual({
+    found: expected,
+    sync: expected,
+  });
 });
