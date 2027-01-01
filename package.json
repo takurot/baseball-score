@@ -79,7 +79,6 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "nth-check": "^2.1.1",
     "postcss": "^8.5.23",
     "@svgr/webpack": "^6.5.1",
     "webpack-dev-server": "^5.2.2",
@@ -123,13 +122,12 @@
     "browserslist": "^4.29.3",
     "baseline-browser-mapping": "^2.11.29",
     "colord": "^2.10.0",
-    "postcss-selector-parser": "^7.1.6",
+    "postcss-selector-parser": "^7.1.8",
+    "domutils": "^4.1.0",
     "js-yaml": "^4.3.2",
     "follow-redirects": "^1.16.2",
     "launch-editor": "^2.14.2",
-    "css-select": {
-      "css-what": "^8.1.0"
-    },
+    "css-select": "^7.0.0",
     "glob": "14.0.6"
   },
   "engines": {

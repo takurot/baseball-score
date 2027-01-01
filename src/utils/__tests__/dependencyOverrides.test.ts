@@ -70,7 +70,8 @@ describe('dependency overrides policy', () => {
     ['node_modules/browserslist', '4.29.3'],
     ['node_modules/baseline-browser-mapping', '2.11.29'],
     ['node_modules/colord', '2.10.0'],
-    ['node_modules/postcss-selector-parser', '7.1.6'],
+    ['node_modules/postcss-selector-parser', '7.1.8'],
+    ['node_modules/domutils', '4.1.0'],
     ['node_modules/qs', '6.16.1'],
     ['node_modules/follow-redirects', '1.16.2'],
     ['node_modules/sucrase', '3.35.1'],
@@ -111,4 +112,26 @@ test('sucrase compiles files selected by tsconfig', () => {
   } finally {
     fs.rmSync(projectDir, { recursive: true, force: true });
   }
+});
+
+// domutils 4 and css-select 7 are ESM-only, but build tools still load them with require().
+test('CommonJS build tools work with the overridden domutils and css-select', () => {
+  const script = `
+    const PrettyError = require('pretty-error');
+    const { optimize } = require('svgo');
+    const error = new PrettyError().withoutColors().render(new Error('boom'));
+    const svg = optimize(
+      '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:red}</style><path class="a" d="M0 0h1v1z"/></svg>'
+    ).data;
+    console.log(JSON.stringify({ error, svg }));
+  `;
+  const result = spawnSync(process.execPath, ['-e', script], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  expect(result.stderr).toBe('');
+  const { error, svg } = JSON.parse(result.stdout);
+  expect(error).toContain('boom');
+  expect(svg).toContain('style="fill:red"');
+  expect(svg).not.toContain('<style>');
 });
