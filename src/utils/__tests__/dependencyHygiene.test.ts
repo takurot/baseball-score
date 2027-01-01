@@ -24,6 +24,17 @@ describe('dependency hygiene policy', () => {
     }
   );
 
+  it.each(['@axe-core/react', 'framer-motion', 'jest-junit', 'zustand'])(
+    'does not declare unused dependency %s',
+    (dependencyName) => {
+      const { dependencies, devDependencies } = readPackageJson();
+
+      expect({ ...dependencies, ...devDependencies }).not.toHaveProperty([
+        dependencyName,
+      ]);
+    }
+  );
+
   it('declares eslint as a direct devDependency', () => {
     const packageJson = readPackageJson();
     expect(packageJson.devDependencies?.eslint).toBeDefined();
